@@ -1,0 +1,58 @@
+import asyncio
+import os
+
+import edge_tts
+
+VOICE = "bn-BD-NabanitaNeural"
+RATE = "-5%"
+OUT_DIR = "public/voice_test"
+
+# Each problem word is tested inside a short phrase.
+# Letter a = original spelling, b / c / d = ideas to try.
+WORDS = {
+    "kon": ["কোনটি সই হয়েছে", "কোন্টি সই হয়েছে", "কনটি সই হয়েছে"],
+    "sorkar": [
+        "সরকার-টু-সরকার চুক্তি",
+        "সরকার টু সরকার চুক্তি",
+        "সরকার টুউ সরকার চুক্তি",
+        "জি টু জি চুক্তি",
+    ],
+    "aselsan": [
+        "আসেলসান-এর সঙ্গে",
+        "আসেলসানের সঙ্গে",
+        "অ্যাসেলসানের সঙ্গে",
+        "আসেল সানের সঙ্গে",
+    ],
+    "untrish": [
+        "ঊনত্রিশ ডিসেম্বর",
+        "উনত্রিশ ডিসেম্বর",
+        "উনতিরিশ ডিসেম্বর",
+        "উনোত্রিশ ডিসেম্বর",
+    ],
+    "turosker": [
+        "তুরস্কের সঙ্গে",
+        "তুরষ্কের সঙ্গে",
+        "তুরস্কোর সঙ্গে",
+    ],
+    "govire": [
+        "তথ্যের গভীরে",
+        "তথ্যের গোভীরে",
+        "তথ্যের গভিরে",
+    ],
+}
+
+
+async def main():
+    os.makedirs(OUT_DIR, exist_ok=True)
+    for key, versions in WORDS.items():
+        for number, text in enumerate(versions):
+            letter = "abcd"[number]
+            path = f"{OUT_DIR}/{key}_{letter}.mp3"
+            try:
+                await edge_tts.Communicate(text, VOICE, rate=RATE).save(path)
+                print(f"{key}_{letter}.mp3  =  {text}")
+            except Exception as error:
+                print(f"{key}_{letter} failed: {error}")
+
+
+asyncio.run(main())
